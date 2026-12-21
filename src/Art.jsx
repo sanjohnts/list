@@ -1,11 +1,12 @@
 import envelopePhoto from './assets/envelope.webp'
+import doPhoto from './assets/wish-do.jpg'
 import getPhoto from './assets/wish-get.webp'
 import goPhoto from './assets/wish-go.webp'
 import homePhoto from './assets/wish-home.webp'
+import learnPhoto from './assets/wish-learn.jpg'
+import otherPhoto from './assets/wish-other.jpg'
 
 // All drawings used by the app. They are decorative, so hidden from screen readers.
-
-const STAR = 'M0-10 2.6-3.4 9.5-3.1 4.1 1.3 5.9 8.1 0 4.2-5.9 8.1-4.1 1.3-9.5-3.1-2.6-3.4Z'
 
 export function Envelope({ note }) {
   return (
@@ -51,41 +52,17 @@ export function BinderClip() {
   )
 }
 
-const PHOTOS = { Get: getPhoto, Go: goPhoto, Home: homePhoto }
-
-// Kinds without a photo use a drawing.
-const PICTURES = {
-  Do: (
-    <>
-      <path d="M34 54 22 92 38 86 48 98 56 58ZM66 54 78 92 62 86 52 98 44 58Z" fill="#8f1519" />
-      <circle cx="50" cy="38" r="32" fill="#c4252a" />
-      <circle cx="50" cy="38" r="23" fill="#f5e3d6" />
-      <path d={STAR} transform="translate(50 39) scale(1.6)" fill="#c4252a" />
-    </>
-  ),
-  Learn: (
-    <g transform="rotate(-10 50 50)">
-      <path d="M26 12H80V92H26Z" fill="#e9e2d8" />
-      <rect x="20" y="8" width="58" height="82" rx="4" fill="#c4252a" />
-      <path d="M20 12A4 4 0 0 1 24 8H30V90H24A4 4 0 0 1 20 86Z" fill="#8f1519" />
-      <path d="M68 8V90" stroke="#7d1014" strokeWidth="4" />
-    </g>
-  ),
-  Other: (
-    <>
-      <path d={STAR} transform="translate(50 52) scale(4.6)" fill="#c4252a" />
-      <path d="M50 6 62 36 50 52ZM94 38 69 58 50 52ZM77 89 50 71 50 52ZM23 89 31 58 50 52ZM6 38 38 36 50 52Z" fill="#a91b20" />
-    </>
-  ),
+const PHOTOS = {
+  Do: doPhoto,
+  Get: getPhoto,
+  Go: goPhoto,
+  Home: homePhoto,
+  Learn: learnPhoto,
+  Other: otherPhoto,
 }
 
 export function Picture({ category }) {
-  if (PHOTOS[category]) {
-    return <img className="picture" src={PHOTOS[category]} alt="" />
-  }
   return (
-    <svg className="picture" viewBox="0 0 100 100" aria-hidden="true">
-      {PICTURES[category] ?? PICTURES.Other}
-    </svg>
+    <img className="picture" src={PHOTOS[category] ?? PHOTOS.Other} alt="" />
   )
 }
