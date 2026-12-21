@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "New Year Wishlist",
+  "short_name": "Wishlist",
+  "description": "Write your New Year wishes and tick them off as they come true.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14211d",
+  "theme_color": "#14211d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

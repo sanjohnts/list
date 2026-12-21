@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Backdrop, BinderClip, Envelope } from './Art.jsx'
+import InstallButton from './InstallButton.jsx'
 import WishItem from './WishItem.jsx'
 import {
   CATEGORIES,
@@ -133,6 +134,7 @@ function App() {
               }
             />
           </button>
+          <InstallButton />
         </main>
       ) : (
         <main className="sheet">

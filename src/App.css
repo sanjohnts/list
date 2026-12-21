@@ -94,7 +94,10 @@
 .cover {
   display: grid;
   flex: 1;
+  place-content: center;
   place-items: center;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0 16px 48px;
 }
 
@@ -131,6 +134,34 @@
 .envelope-button:hover .letter,
 .envelope-button:focus-visible .letter {
   transform: translateY(-14px);
+}
+
+.install {
+  color: #fff;
+  text-align: center;
+}
+
+.install button {
+  min-height: 44px;
+  background: var(--night);
+  font-weight: 600;
+}
+
+.install button:hover {
+  background: #fff;
+  color: var(--ink);
+}
+
+.install :focus-visible {
+  outline-color: #fff;
+}
+
+.install ul {
+  margin-top: 12px;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: var(--night);
+  list-style: none;
 }
 
 /* Paper list */
