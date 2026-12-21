@@ -1,0 +1,54 @@
+@import '@fontsource-variable/fraunces/wght-italic.css';
+
+:root {
+  --night: #14211d;
+  --paper: #eff2fa;
+  --ink: #17171a;
+  --muted: #575a66;
+  --dots: #9b9da6;
+  --red: #970c10;
+
+  color-scheme: light;
+  font: 17px/1.45 'Helvetica Neue', Helvetica, Inter, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--night);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+p,
+ul {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
