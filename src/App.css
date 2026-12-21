@@ -414,6 +414,22 @@ header h1 {
   outline-color: #fff;
 }
 
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 32px;
+  color: var(--muted);
+}
+
+.backup button {
+  padding: 0;
+}
+
+.backup p {
+  flex-basis: 100%;
+}
+
 @media (max-width: 600px) {
   .topbar {
     padding: 16px;

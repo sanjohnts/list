@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Backdrop, BinderClip, Envelope } from './Art.jsx'
 import WishItem from './WishItem.jsx'
-import { CATEGORIES, getSeason, loadWishes, saveWishes } from './wishes.js'
+import {
+  CATEGORIES,
+  downloadBackup,
+  getSeason,
+  loadWishes,
+  readBackup,
+  saveWishes,
+} from './wishes.js'
 import './App.css'
 
 const FILTERS = [
@@ -19,6 +26,7 @@ function App() {
   const [filter, setFilter] = useState('all')
   const [removed, setRemoved] = useState(null)
   const [saveFailed, setSaveFailed] = useState(false)
+  const [backupMessage, setBackupMessage] = useState('')
   const [now, setNow] = useState(() => new Date())
   const titleRef = useRef(null)
 
@@ -68,6 +76,30 @@ function App() {
   function undoRemove() {
     update((list) => list.toSpliced(removed.index, 0, removed.wish))
     setRemoved(null)
+  }
+
+  // Only adds wishes that are missing, so restoring never overwrites the list.
+  async function restoreBackup(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    try {
+      const saved = new Map(
+        (await readBackup(file)).map((wish) => [wish.id, wish]),
+      )
+      for (const wish of latestWishes.current) saved.delete(wish.id)
+      if (saved.size > 0) update((list) => [...list, ...saved.values()])
+      setFilter('all')
+      setBackupMessage(
+        saved.size === 0
+          ? 'Everything in that backup is already on your list.'
+          : `Added ${saved.size} ${saved.size === 1 ? 'wish' : 'wishes'} from your backup.`,
+      )
+    } catch {
+      setBackupMessage(
+        'That file isn’t a wishlist backup. Choose a file named my-wishlist, ending in .json.',
+      )
+    }
   }
 
   return (
@@ -194,6 +226,24 @@ function App() {
               </div>
             )}
           </div>
+
+          <footer className="backup">
+            {wishes.length > 0 && (
+              <button type="button" onClick={() => downloadBackup(wishes)}>
+                Download backup
+              </button>
+            )}
+            <label className="photo-button">
+              Restore backup
+              <input
+                type="file"
+                accept=".json,application/json"
+                className="visually-hidden"
+                onChange={restoreBackup}
+              />
+            </label>
+            <p role="status">{backupMessage}</p>
+          </footer>
         </main>
       )}
     </>

@@ -21,6 +21,38 @@ export function saveWishes(wishes) {
   }
 }
 
+export function downloadBackup(wishes) {
+  const now = new Date()
+  const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((part) => String(part).padStart(2, '0'))
+    .join('-')
+  const file = new Blob([JSON.stringify({ wishes }, null, 2)], {
+    type: 'application/json',
+  })
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(file)
+  link.download = `my-wishlist-${date}.json`
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
+}
+
+// Throws when the file is not a wishlist backup.
+export async function readBackup(file) {
+  const { wishes } = JSON.parse(await file.text())
+  const valid = wishes.every(
+    (wish) => typeof wish.id === 'string' && typeof wish.text === 'string',
+  )
+  if (!valid) throw new Error('Not a wishlist backup')
+  return wishes.map(({ id, text, category, done, photo }) => ({
+    id,
+    text,
+    category: CATEGORIES.includes(category) ? category : 'Other',
+    done: done === true,
+    ...(typeof photo === 'string' &&
+      photo.startsWith('data:image/') && { photo }),
+  }))
+}
+
 // Browser storage is small, so photos are kept at thumbnail size.
 export async function shrinkPhoto(file) {
   const image = await createImageBitmap(file)
