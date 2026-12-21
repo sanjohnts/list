@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Backdrop, BinderClip, Envelope } from './Art.jsx'
+import { BinderClip, Envelope } from './Art.jsx'
+import InstallButton from './InstallButton.jsx'
 import WishItem from './WishItem.jsx'
 import {
   CATEGORIES,
@@ -104,7 +105,7 @@ function App() {
 
   return (
     <>
-      <Backdrop />
+      <div className="backdrop" />
       <div className="topbar">
         {open ? (
           <button type="button" onClick={() => setOpen(false)}>
@@ -133,6 +134,7 @@ function App() {
               }
             />
           </button>
+          <InstallButton />
         </main>
       ) : (
         <main className="sheet">
@@ -178,53 +180,53 @@ function App() {
             </p>
           )}
 
-          <form className="add" onSubmit={addWish}>
-            <label htmlFor="new-wish">
-              ({String(wishes.length + 1).padStart(2, '0')}) I’m wishing for…
-            </label>
-            <div className="fields">
-              <input
-                id="new-wish"
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                placeholder="A weekend by the sea"
-                maxLength={200}
-                autoComplete="off"
-              />
-              <select
-                aria-label="Kind of wish"
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-              >
-                {CATEGORIES.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-              <button type="submit" className="primary" disabled={!text.trim()}>
-                Add wish
-              </button>
+          <div className="dock">
+            <div role="status">
+              {removed && (
+                <div className="undo">
+                  <span>Deleted “{removed.wish.text}”</span>
+                  <button type="button" onClick={undoRemove}>
+                    Undo
+                  </button>
+                  <button type="button" onClick={() => setRemoved(null)}>
+                    Dismiss
+                  </button>
+                </div>
+              )}
             </div>
-          </form>
-
-          {saveFailed && (
-            <p className="error" role="alert">
-              Your last change couldn’t be saved. Browser storage is full or
-              blocked. Try removing a photo.
-            </p>
-          )}
-
-          <div role="status">
-            {removed && (
-              <div className="undo">
-                <span>Deleted “{removed.wish.text}”</span>
-                <button type="button" onClick={undoRemove}>
-                  Undo
-                </button>
-                <button type="button" onClick={() => setRemoved(null)}>
-                  Dismiss
+            {saveFailed && (
+              <p className="error" role="alert">
+                Your last change couldn’t be saved. Browser storage is full or
+                blocked. Try removing a photo.
+              </p>
+            )}
+            <form className="add" onSubmit={addWish}>
+              <label htmlFor="new-wish">
+                ({String(wishes.length + 1).padStart(2, '0')}) I’m wishing for…
+              </label>
+              <div className="fields">
+                <input
+                  id="new-wish"
+                  value={text}
+                  onChange={(event) => setText(event.target.value)}
+                  placeholder="A weekend by the sea"
+                  maxLength={200}
+                  autoComplete="off"
+                />
+                <select
+                  aria-label="Kind of wish"
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                >
+                  {CATEGORIES.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+                <button type="submit" className="primary" disabled={!text.trim()}>
+                  Add wish
                 </button>
               </div>
-            )}
+            </form>
           </div>
 
           <footer className="backup">

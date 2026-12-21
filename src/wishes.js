@@ -1,4 +1,4 @@
-export const CATEGORIES = ['Do', 'Get', 'Go', 'Learn', 'Other']
+export const CATEGORIES = ['Do', 'Get', 'Go', 'Home', 'Learn', 'Other']
 
 const STORAGE_KEY = 'newyear-wishes'
 
