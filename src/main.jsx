@@ -15,3 +15,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     .register(`${import.meta.env.BASE_URL}sw.js`)
     .catch((error) => console.error('Offline support is unavailable', error))
 }
+
+// Ask the phone not to clear the installed app's wishes when space runs low.
+if (window.matchMedia('(display-mode: standalone)').matches) {
+  navigator.storage?.persist?.()
+}
