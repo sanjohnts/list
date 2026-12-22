@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">New Year Wishlist</string>
+    <string name="title_activity_main">New Year Wishlist</string>
+    <string name="package_name">app.newyearwishlist.wishlist</string>
+    <string name="custom_url_scheme">app.newyearwishlist.wishlist</string>
+    <string name="widget_description">Your New Year countdown and the wishes still to come true</string>
+</resources>

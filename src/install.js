@@ -1,6 +1,9 @@
+import { Capacitor } from '@capacitor/core'
+
 // The browser can offer installation before React starts, so listen right away.
 let installPrompt = null
 let installed =
+  Capacitor.isNativePlatform() ||
   window.matchMedia('(display-mode: standalone)').matches ||
   navigator.standalone === true
 const listeners = new Set()

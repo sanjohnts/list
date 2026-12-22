@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BinderClip, Envelope } from './Art.jsx'
 import InstallButton from './InstallButton.jsx'
 import WishItem from './WishItem.jsx'
+import { updateWidget } from './widget.js'
 import {
   CATEGORIES,
   downloadBackup,
@@ -39,6 +40,9 @@ function App() {
   useEffect(() => {
     if (open) titleRef.current.focus()
   }, [open])
+
+  // Keeps the Android home screen widget showing the latest list.
+  useEffect(() => updateWidget(wishes), [wishes])
 
   const season = getSeason(now)
   const visible = wishes
