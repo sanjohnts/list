@@ -1,9 +1,9 @@
-import { Capacitor } from '@capacitor/core'
+import { isApp } from './widget.js'
 
 // The browser can offer installation before React starts, so listen right away.
 let installPrompt = null
 let installed =
-  Capacitor.isNativePlatform() ||
+  isApp ||
   window.matchMedia('(display-mode: standalone)').matches ||
   navigator.standalone === true
 const listeners = new Set()

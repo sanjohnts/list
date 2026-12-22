@@ -41,7 +41,7 @@ function App() {
     if (open) titleRef.current.focus()
   }, [open])
 
-  // Keeps the Android home screen widget showing the latest list.
+  // Keeps the Android and Mac widgets showing the latest list.
   useEffect(() => updateWidget(wishes), [wishes])
 
   const season = getSeason(now)
