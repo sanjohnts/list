@@ -14,6 +14,13 @@ struct WishlistWebView: NSViewRepresentable {
         config.userContentController.add(context.coordinator, name: "wishlistWidget")
 
         let webView = WKWebView(frame: .zero, configuration: config)
+        // A list the phone sent over Bluetooth goes to the page, which combines it with this one.
+        context.coordinator.bluetooth.onReceive = { [weak webView] payload in
+            guard let data = try? JSONSerialization.data(withJSONObject: payload, options: .fragmentsAllowed),
+                let argument = String(data: data, encoding: .utf8)
+            else { return }
+            webView?.evaluateJavaScript("window.wishlistSync?.receive(\(argument))")
+        }
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.load(URLRequest(url: URL(string: "\(BundledFiles.scheme)://app/")!))
@@ -26,15 +33,23 @@ struct WishlistWebView: NSViewRepresentable {
     final class Coordinator: NSObject, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate,
         WKDownloadDelegate
     {
-        // The page sends the list after every change; hand it to the widget.
+        let bluetooth = BluetoothSync()
+
+        // The page sends the list after every change: a short one for the widget,
+        // and the full one for the phone to sync with.
         func userContentController(
             _ controller: WKUserContentController, didReceive message: WKScriptMessage
         ) {
-            guard let wishes = message.body as? [Any],
+            guard let body = message.body as? [String: Any] else { return }
+            if let wishes = body["wishes"] as? [Any],
                 let data = try? JSONSerialization.data(withJSONObject: wishes)
-            else { return }
-            WishStore.defaults.set(data, forKey: WishStore.key)
-            WidgetCenter.shared.reloadAllTimelines()
+            {
+                WishStore.defaults.set(data, forKey: WishStore.key)
+                WidgetCenter.shared.reloadAllTimelines()
+            }
+            if let sync = body["sync"] as? String {
+                bluetooth.payload = Data(sync.utf8)
+            }
         }
 
         // "Download backup" saves a file.

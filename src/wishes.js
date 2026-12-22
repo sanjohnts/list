@@ -1,6 +1,8 @@
 export const CATEGORIES = ['Do', 'Get', 'Go', 'Home', 'Learn', 'Other']
 
 const STORAGE_KEY = 'newyear-wishes'
+// When each deleted wish was deleted, so a sync can delete it on the other device too.
+const DELETED_KEY = 'newyear-deleted'
 
 export function loadWishes() {
   try {
@@ -21,6 +23,23 @@ export function saveWishes(wishes) {
   }
 }
 
+export function loadDeleted() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(DELETED_KEY))
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}
+  } catch {
+    return {}
+  }
+}
+
+export function saveDeleted(deleted) {
+  try {
+    localStorage.setItem(DELETED_KEY, JSON.stringify(deleted))
+  } catch {
+    // Only sync loses out: a deleted wish could come back from the other device.
+  }
+}
+
 export function downloadBackup(wishes) {
   const now = new Date()
   const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
@@ -38,18 +57,23 @@ export function downloadBackup(wishes) {
 
 // Throws when the file is not a wishlist backup.
 export async function readBackup(file) {
-  const { wishes } = JSON.parse(await file.text())
+  return cleanWishes(JSON.parse(await file.text()).wishes)
+}
+
+// Checks wishes from a backup or another device. Throws when they aren't wishes.
+export function cleanWishes(wishes) {
   const valid = wishes.every(
     (wish) => typeof wish.id === 'string' && typeof wish.text === 'string',
   )
-  if (!valid) throw new Error('Not a wishlist backup')
-  return wishes.map(({ id, text, category, done, photo }) => ({
+  if (!valid) throw new Error('Not a wishlist')
+  return wishes.map(({ id, text, category, done, photo, updatedAt }) => ({
     id,
     text,
     category: CATEGORIES.includes(category) ? category : 'Other',
     done: done === true,
     ...(typeof photo === 'string' &&
       photo.startsWith('data:image/') && { photo }),
+    ...(typeof updatedAt === 'number' && { updatedAt }),
   }))
 }
 

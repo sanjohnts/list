@@ -2,13 +2,23 @@ import { useEffect, useRef, useState } from 'react'
 import { BinderClip, Envelope } from './Art.jsx'
 import InstallButton from './InstallButton.jsx'
 import WishItem from './WishItem.jsx'
-import { updateWidget } from './widget.js'
+import { makePayload, mergePayload } from './sync.js'
+import {
+  canSyncWithMac,
+  fetchFromMac,
+  sendToMac,
+  stopSync,
+  updateWidget,
+  waitsForPhone,
+} from './widget.js'
 import {
   CATEGORIES,
   downloadBackup,
   getSeason,
+  loadDeleted,
   loadWishes,
   readBackup,
+  saveDeleted,
   saveWishes,
 } from './wishes.js'
 import './App.css'
@@ -19,9 +29,20 @@ const FILTERS = [
   ['done', 'Came true'],
 ]
 
+// When a wish last changed, so syncing can keep the newer version.
+function timestamp() {
+  return Date.now()
+}
+
+function countNew(added) {
+  if (added === 0) return 'Nothing new.'
+  return `${added} new ${added === 1 ? 'wish' : 'wishes'}.`
+}
+
 function App() {
   const [wishes, setWishes] = useState(loadWishes)
   const latestWishes = useRef(wishes)
+  const deleted = useRef(loadDeleted())
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   const [category, setCategory] = useState('Get')
@@ -29,6 +50,12 @@ function App() {
   const [removed, setRemoved] = useState(null)
   const [saveFailed, setSaveFailed] = useState(false)
   const [backupMessage, setBackupMessage] = useState('')
+  const [syncing, setSyncing] = useState(false)
+  const [syncMessage, setSyncMessage] = useState(
+    waitsForPhone
+      ? 'To sync with your phone, keep this app open and tap Sync with Mac on the phone.'
+      : '',
+  )
   const [now, setNow] = useState(() => new Date())
   const titleRef = useRef(null)
 
@@ -41,8 +68,13 @@ function App() {
     if (open) titleRef.current.focus()
   }, [open])
 
-  // Keeps the Android and Mac widgets showing the latest list.
-  useEffect(() => updateWidget(wishes), [wishes])
+  // Keeps the Android and Mac widgets showing the latest list, and gives the
+  // Mac app the list to send when the phone syncs.
+  useEffect(
+    () => updateWidget(wishes, makePayload(wishes, deleted.current)),
+    [wishes],
+  )
+
 
   const season = getSeason(now)
   const visible = wishes
@@ -61,7 +93,13 @@ function App() {
     event.preventDefault()
     const trimmed = text.trim()
     if (!trimmed) return
-    const wish = { id: crypto.randomUUID(), text: trimmed, category, done: false }
+    const wish = {
+      id: crypto.randomUUID(),
+      text: trimmed,
+      category,
+      done: false,
+      updatedAt: timestamp(),
+    }
     update((list) => [...list, wish])
     setText('')
     setFilter('all')
@@ -69,18 +107,70 @@ function App() {
 
   function changeWish(id, changes) {
     update((list) =>
-      list.map((wish) => (wish.id === id ? { ...wish, ...changes } : wish)),
+      list.map((wish) =>
+        wish.id === id ? { ...wish, ...changes, updatedAt: timestamp() } : wish,
+      ),
     )
+  }
+
+  // Remembers the deletion, so syncing deletes the wish on the other device too.
+  function setDeleted(next) {
+    deleted.current = next
+    saveDeleted(next)
   }
 
   function removeWish(wish) {
     setRemoved({ wish, index: wishes.indexOf(wish) })
+    setDeleted({ ...deleted.current, [wish.id]: timestamp() })
     update((list) => list.filter((other) => other.id !== wish.id))
   }
 
   function undoRemove() {
-    update((list) => list.toSpliced(removed.index, 0, removed.wish))
+    const rest = { ...deleted.current }
+    delete rest[removed.wish.id]
+    setDeleted(rest)
+    // Newer than the deletion, so it also comes back if the deletion was synced.
+    const wish = { ...removed.wish, updatedAt: timestamp() }
+    update((list) => list.toSpliced(removed.index, 0, wish))
     setRemoved(null)
+  }
+
+  // Throws when the payload isn't a wishlist.
+  function applySync(payload) {
+    const merged = mergePayload(latestWishes.current, deleted.current, payload)
+    setDeleted(merged.deleted)
+    update(() => merged.wishes)
+    return merged
+  }
+
+  // The Mac app calls this with the list the phone sent over Bluetooth.
+  useEffect(() => {
+    if (!waitsForPhone) return
+    window.wishlistSync = {
+      receive(payload) {
+        const { added } = applySync(payload)
+        setSyncMessage(`Synced with your phone. ${countNew(added)}`)
+      },
+    }
+  })
+
+  async function syncWithMac() {
+    setSyncing(true)
+    setSyncMessage('Looking for your Mac…')
+    try {
+      const { added } = applySync(await fetchFromMac())
+      await sendToMac(makePayload(latestWishes.current, deleted.current))
+      setFilter('all')
+      setSyncMessage(`Synced with your Mac. ${countNew(added)}`)
+    } catch (error) {
+      stopSync()
+      setSyncMessage(
+        error?.message ||
+          'Sync didn’t finish. Open New Year Wishlist on your Mac and try again.',
+      )
+    } finally {
+      setSyncing(false)
+    }
   }
 
   // Only adds wishes that are missing, so restoring never overwrites the list.
@@ -93,7 +183,12 @@ function App() {
         (await readBackup(file)).map((wish) => [wish.id, wish]),
       )
       for (const wish of latestWishes.current) saved.delete(wish.id)
-      if (saved.size > 0) update((list) => [...list, ...saved.values()])
+      // Restored wishes count as new, so a sync doesn't delete them again.
+      const restored = [...saved.values()].map((wish) => ({
+        ...wish,
+        updatedAt: timestamp(),
+      }))
+      if (restored.length > 0) update((list) => [...list, ...restored])
       setFilter('all')
       setBackupMessage(
         saved.size === 0
@@ -249,6 +344,12 @@ function App() {
               />
             </label>
             <p role="status">{backupMessage}</p>
+            {canSyncWithMac && (
+              <button type="button" onClick={syncWithMac} disabled={syncing}>
+                {syncing ? 'Syncing…' : 'Sync with Mac'}
+              </button>
+            )}
+            <p role="status">{syncMessage}</p>
           </footer>
         </main>
       )}
