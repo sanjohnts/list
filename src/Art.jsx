@@ -1,10 +1,10 @@
 import envelopePhoto from './assets/envelope.webp'
-import doPhoto from './assets/wish-do.jpg'
+import doPhoto from './assets/wish-do.webp'
 import getPhoto from './assets/wish-get.webp'
 import goPhoto from './assets/wish-go.webp'
 import homePhoto from './assets/wish-home.webp'
-import learnPhoto from './assets/wish-learn.jpg'
-import otherPhoto from './assets/wish-other.jpg'
+import learnPhoto from './assets/wish-learn.webp'
+import otherPhoto from './assets/wish-other.webp'
 
 // All drawings used by the app. They are decorative, so hidden from screen readers.
 
