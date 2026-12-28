@@ -12,10 +12,10 @@ async function saveApp() {
   // addAll fails if the same file is listed twice.
   const files = [...new Set(links)]
   await cache.addAll(files)
-  // Pictures used by the app are only mentioned inside the script.
+  // Pictures and the sign-in code used by the app are only mentioned inside the script.
   for (const file of files.filter((url) => url.endsWith('.js'))) {
     const script = await (await cache.match(file)).text()
-    const pictures = script.match(/assets\/[\w.-]+\.(?:webp|jpg|png)/g) ?? []
+    const pictures = script.match(/assets\/[\w.-]+\.(?:webp|jpg|png|js)/g) ?? []
     await cache.addAll(
       pictures.map((path) => new URL(path, self.registration.scope).href),
     )

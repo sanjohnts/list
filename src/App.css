@@ -134,6 +134,47 @@
   list-style: none;
 }
 
+/* Google account */
+.account {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.account .google {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 20px;
+  border: 1px solid #747775;
+  border-radius: 99px;
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 600;
+}
+
+.account .sign-out {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cover .account {
+  color: #fff;
+  text-align: center;
+}
+
+.cover .account :focus-visible {
+  outline-color: #fff;
+}
+
+.backup .account {
+  flex-basis: 100%;
+}
+
 /* Paper list */
 .sheet {
   position: relative;

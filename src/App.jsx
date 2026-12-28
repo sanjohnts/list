@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import Account from './Account.jsx'
 import { BinderClip, Envelope } from './Art.jsx'
 import InstallButton from './InstallButton.jsx'
 import WishItem from './WishItem.jsx'
-import { makePayload, mergePayload } from './sync.js'
+import { makePayload, mergePayload, samePayload } from './sync.js'
+import { useAccount } from './useAccount.js'
 import {
   canSyncWithMac,
   fetchFromMac,
@@ -143,6 +145,25 @@ function App() {
     return merged
   }
 
+  // The list to save in the Google account, or null when it is already there.
+  function combineWithSaved(saved) {
+    if (saved === null) return makePayload(latestWishes.current, deleted.current)
+    const merged = mergePayload(latestWishes.current, deleted.current, saved)
+    const next = makePayload(merged.wishes, merged.deleted)
+    return samePayload(next, saved) ? null : next
+  }
+
+  // Leaves the list alone when the account has nothing new.
+  function applySaved(saved) {
+    const mine = makePayload(latestWishes.current, deleted.current)
+    const merged = mergePayload(latestWishes.current, deleted.current, saved)
+    if (!samePayload(makePayload(merged.wishes, merged.deleted), mine)) {
+      applySync(saved)
+    }
+  }
+
+  const account = useAccount(wishes, combineWithSaved, applySaved)
+
   // The Mac app calls this with the list the phone sent over Bluetooth.
   useEffect(() => {
     if (!waitsForPhone) return
@@ -233,6 +254,7 @@ function App() {
               }
             />
           </button>
+          <Account account={account} />
           <InstallButton />
         </main>
       ) : (
@@ -350,6 +372,7 @@ function App() {
               </button>
             )}
             <p role="status">{syncMessage}</p>
+            <Account account={account} />
           </footer>
         </main>
       )}

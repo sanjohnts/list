@@ -18,6 +18,18 @@ export function makePayload(wishes, deleted) {
   })
 }
 
+// Whether two payloads hold the same list, whatever order the wishes are in.
+export function samePayload(a, b) {
+  const normalize = (payload) => {
+    const { wishes, deleted } = JSON.parse(payload)
+    return JSON.stringify([
+      wishes.map((wish) => JSON.stringify(wish)).sort(),
+      Object.entries(deleted ?? {}).sort(([x], [y]) => (x < y ? -1 : 1)),
+    ])
+  }
+  return normalize(a) === normalize(b)
+}
+
 // Combines this device's list with the other device's. Both devices end up with
 // the same list: the newer edit of a wish wins, and a wish deleted on either
 // device is deleted, unless it was edited after that.
